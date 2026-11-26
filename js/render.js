@@ -143,7 +143,7 @@
          </div>
        </aside>
      </div>
-     <div class="cursor" aria-hidden="true"></div>
+     <div class="cursor" aria-hidden="true"><div class="cursor__dot"><span class="cursor__label"></span></div></div>
      <div class="modal" role="dialog" aria-modal="true" aria-label="Showreel">
        <button class="modal__close btn-bracket">Fechar</button>
        <video controls playsinline></video>

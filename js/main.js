@@ -65,6 +65,15 @@
     host.addEventListener("mouseleave", () => v.pause());
   });
 
+  /* Vídeos aparecem suaves quando o primeiro quadro chega (antes ficava um quadrado preto chapado enquanto carregava) */
+  if (hasGsap) document.querySelectorAll(".media video, .card__media video, .crafted__float video, .crew__item video, .stills video").forEach((v) => {
+    if (v.readyState >= 2) return;
+    gsap.set(v, { opacity: 0 });
+    const show = () => gsap.to(v, { opacity: 1, duration: reduce ? 0.2 : 0.6, ease: "power2.out" });
+    v.addEventListener("loadeddata", show, { once: true });
+    setTimeout(() => { if (+getComputedStyle(v).opacity === 0 && v.readyState >= 1) show(); }, 6000);
+  });
+
   /* ---------- Painel do projeto ----------
      Clicar num projeto: o vídeo sai do card e cresce até o lado esquerdo (no formato dele),
      e as informações entram pela direita. Fecha com X, Esc, clique fora ou "voltar". */
@@ -77,6 +86,7 @@
     const escHtml = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     let current = null;                       // { p, src (elemento de mídia do card) }
     const EASE = "expo.inOut";
+    const EASE_OUT = "expo.out";
 
     const rectOf = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
     // onde o vídeo fica aberto: lado esquerdo, no formato do vídeo; no celular, em cima
@@ -149,10 +159,10 @@
       gsap.set(pvMedia, { ...from, borderRadius: src ? getComputedStyle(src).borderRadius : "50%" });
       gsap.set(".pv-in, .pv__close", { opacity: 0, x: 40 });
       const tlOpen = gsap.timeline()
-        .to(pvBg, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0)
-        .to(pvMedia, { ...to, borderRadius: 18, duration: 1.05, ease: EASE }, 0)
-        .to(".pv-in, .pv__close", { opacity: 1, x: 0, duration: 0.8, ease: "expo.out", stagger: 0.07 }, 0.55)
-        .add(() => pv.classList.add("is-ready"), 0.9);
+        .to(pvBg, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0)
+        .to(pvMedia, { ...to, borderRadius: 18, duration: 0.85, ease: EASE }, 0)
+        .to(".pv-in, .pv__close", { opacity: 1, x: 0, duration: 0.7, ease: EASE_OUT, stagger: 0.05 }, 0.42)
+        .add(() => pv.classList.add("is-ready"), 0.7);
       // garantia: se a animação não rodar (aba em segundo plano, aparelho lento), termina na posição final
       setTimeout(() => { if (current && tlOpen.progress() < 1) tlOpen.progress(1); }, 2500);
       if (kb) setTimeout(() => pv.querySelector(".pv__close").focus({ preventScroll: true }), 600);   // foco no Fechar só para quem usa teclado
@@ -176,9 +186,9 @@
       const finish = () => { if (!finished) { finished = true; done(); } };
       setTimeout(finish, 2000);   // garantia: fecha mesmo se a animação travar
       gsap.timeline({ onComplete: finish })
-        .to(".pv-in, .pv__close", { opacity: 0, x: 30, duration: 0.35, ease: "power2.in", stagger: { each: 0.03, from: "end" } }, 0)
-        .to(pvMedia, { ...to, borderRadius: src ? getComputedStyle(src).borderRadius : "50%", duration: 0.9, ease: EASE }, 0.15)
-        .to(pvBg, { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 0.5);
+        .to(".pv-in, .pv__close", { opacity: 0, x: 16, duration: 0.2, ease: "power2.out", stagger: { each: 0.02, from: "end" } }, 0)
+        .to(pvMedia, { ...to, borderRadius: src ? getComputedStyle(src).borderRadius : "50%", duration: 0.62, ease: "expo.inOut" }, 0.06)
+        .to(pvBg, { opacity: 0, duration: 0.4, ease: "power2.out" }, 0.3);
     };
     const requestClose = () => { if (history.state && history.state.pv) history.back(); else close(); };
 
@@ -221,15 +231,25 @@
   /* ---------- Showreel modal ---------- */
   const modal = document.querySelector(".modal");
   const mv = modal.querySelector("video");
+  let reelOpen = false;
   const openReel = (src) => {
+    reelOpen = true;
     mv.src = src; mv.currentTime = 0; mv.muted = false; play(mv);
     lenis && lenis.stop();
-    hasGsap ? gsap.to(modal, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }) : (modal.style.cssText = "visibility:visible;opacity:1");
+    if (!hasGsap) return (modal.style.cssText = "visibility:visible;opacity:1");
+    gsap.killTweensOf([modal, mv]);
+    gsap.to(modal, { autoAlpha: 1, duration: 0.35, ease: "power2.out" });
+    if (!reduce) gsap.fromTo(mv, { scale: 0.94, y: 24 }, { scale: 1, y: 0, duration: 0.6, ease: "expo.out" });
   };
   const closeReel = () => {
+    if (!reelOpen) return;
+    reelOpen = false;
     mv.pause();
     lenis && lenis.start();
-    hasGsap ? gsap.to(modal, { autoAlpha: 0, duration: 0.4 }) : (modal.style.cssText = "");
+    if (!hasGsap) return (modal.style.cssText = "");
+    gsap.killTweensOf([modal, mv]);
+    gsap.to(modal, { autoAlpha: 0, duration: 0.25, ease: "power2.out" });
+    if (!reduce) gsap.to(mv, { scale: 0.97, duration: 0.25, ease: "power2.out" });
   };
   document.querySelectorAll("[data-reel]").forEach((b) => b.addEventListener("click", () => openReel(window.AP_REEL)));
   modal.querySelector(".modal__close").addEventListener("click", closeReel);
@@ -243,7 +263,7 @@
     const btn = player.querySelector(".player__play");
     btn.addEventListener("click", () => {
       v.controls = true; v.currentTime = 0; play(v);
-      hasGsap ? gsap.to(btn, { autoAlpha: 0, duration: 0.4 }) : (btn.style.display = "none");
+      hasGsap ? gsap.to(btn, { autoAlpha: 0, duration: 0.25, ease: "power2.out" }) : (btn.style.display = "none");
       player.removeAttribute("data-cursor");
     });
   }
@@ -274,6 +294,18 @@
       return false;
     };
     let lastTarget = null;
+    const label = cursor.querySelector(".cursor__label");
+    const CLICK = 'a, button, [role="button"], select, label, input[type="submit"], .filter';
+    const mode = (el) => {
+      const big = el.closest && el.closest('[data-slug], .player[data-cursor="play"]');
+      if (big && !el.closest(".ig-btn")) return { cls: "is-big", text: big.matches(".player") ? "Play" : "Ver" };
+      if (el.closest && el.closest(CLICK)) return { cls: "is-link" };
+      return { cls: "" };
+    };
+    window.addEventListener("mousedown", () => cursor.classList.add("is-down"));
+    window.addEventListener("mouseup", () => cursor.classList.remove("is-down"));
+    // ao clicar num projeto o painel abre por cima: a bolinha volta ao normal até o mouse andar de novo
+    window.addEventListener("click", () => { lastTarget = null; cursor.classList.remove("is-big", "is-link"); });
     window.addEventListener("mousemove", (e) => {
       target.x = e.clientX; target.y = e.clientY;
       if (!cursor.classList.contains("is-on")) { pos.x = target.x; pos.y = target.y; gsap.set(cursor, { x: pos.x, y: pos.y }); }   // 1º movimento: já nasce no lugar
@@ -282,6 +314,10 @@
       if (e.target !== lastTarget) {                      // só mede a cor quando muda o elemento sob o mouse
         lastTarget = e.target;
         cursor.classList.toggle("is-dark", isLightBg(e.target));
+        const m = mode(e.target);
+        cursor.classList.toggle("is-big", m.cls === "is-big");
+        cursor.classList.toggle("is-link", m.cls === "is-link");
+        if (m.text) label.textContent = m.text;
       }
     }, { passive: true });
     // ao sair da janela a bolinha some e a setinha do sistema volta
@@ -311,15 +347,16 @@
       if (!hasGsap || reduce) return apply();
       // finaliza as entradas pendentes para que cards ainda não revelados apareçam
       cardTweens.splice(0).forEach((t) => { t.scrollTrigger && t.scrollTrigger.kill(); t.progress(1).kill(); });
+      gsap.killTweensOf(cards);
       gsap.to(grid, {
-        opacity: 0, y: 20, duration: 0.25, ease: "power2.in", overwrite: true,
+        opacity: 0, duration: 0.14, ease: "power2.out", overwrite: true,
         onComplete: () => {
           apply();
           ScrollTrigger.refresh();
-          gsap.to(grid, { opacity: 1, y: 0, duration: 0.3 });
+          gsap.set(grid, { opacity: 1 });
           gsap.fromTo(cards.filter((c) => !c.classList.contains("is-hidden")),
-            { opacity: 0, y: 50, scale: 0.96 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "power3.out", stagger: 0.07 });
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.45, ease: "expo.out", stagger: { each: 0.035, amount: 0.25 }, clearProps: "transform" });
         }
       });
     })
@@ -337,19 +374,31 @@
     return tl
       .fromTo(svg, { scale: 0.94 }, { scale: 1, duration: d * 1.4, ease: "power2.out" }, at)
       .to(paths, { strokeDashoffset: 0, duration: d, ease: "power3.inOut", stagger: d * 0.32 }, at)
-      .fromTo(svg.querySelector("circle"), { scale: 0 }, { scale: 1, duration: d * 0.45, ease: "back.out(3)" }, at + d * 1.05);
+      .fromTo(svg.querySelector("circle"), { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: d * 0.5, ease: "expo.out" }, at + d * 1.0);
   };
   if (curtain) curtain.style.animation = "none";
+  const prefetched = new Set();
+  const prefetch = (href) => {
+    if (prefetched.has(href)) return; prefetched.add(href);
+    const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; document.head.appendChild(l);
+  };
   document.querySelectorAll("a[href]").forEach((a) => {
     const href = a.getAttribute("href");
     if (!href || href.startsWith("#") || href.includes("#") || a.target === "_blank" || /^(mailto|tel|https?):/.test(href)) return;
+    a.addEventListener("mouseenter", () => prefetch(href), { passive: true });
+    a.addEventListener("touchstart", () => prefetch(href), { passive: true });
     a.addEventListener("click", (e) => {
-      if (e.metaKey || e.ctrlKey || !hasGsap || !curtain) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || !hasGsap || !curtain || reduce) return;
       e.preventDefault();
+      const svg = curtain.querySelector(".brand-draw");
+      if (svg) {
+        svg.querySelectorAll("path").forEach((p) => gsap.set(p, { strokeDasharray: "none", strokeDashoffset: 0 }));
+        gsap.set(svg.querySelector("circle"), { scale: 1, opacity: 1 });
+      }
       gsap.set(curtain, { transformOrigin: "bottom" });
       const tl = gsap.timeline({ onComplete: () => (location.href = href) });
-      tl.fromTo(curtain, { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: "power4.inOut" }, 0);
-      drawLogo(tl, 0.3, 0.8);
+      tl.fromTo(curtain, { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "expo.inOut" }, 0);
+      if (svg) tl.fromTo(svg, { opacity: 0, yPercent: 30 }, { opacity: 1, yPercent: 0, duration: 0.4, ease: "expo.out" }, 0.22);
     });
   });
   window.addEventListener("pageshow", (e) => { if (e.persisted && curtain) gsap.set(curtain, { scaleY: 0 }); });
@@ -376,8 +425,8 @@
     const logo = curtain.querySelector(".brand-draw") || curtain.querySelector(".brand");
     gsap.set(curtain, { transformOrigin: "top" });
     if (first) drawLogo(intro, 0, 1.3);
-    intro.to(logo, { yPercent: -40, opacity: 0, duration: 0.5, ease: "power2.in" }, 0.1 + D)
-         .to(curtain, { scaleY: 0, duration: 0.9, ease: "power4.inOut" }, 0.25 + D);
+    intro.to(logo, { yPercent: -30, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.05 + D)
+         .to(curtain, { scaleY: 0, duration: 0.8, ease: "expo.inOut" }, 0.15 + D);
   }
 
   /* Títulos em camadas: abrem no load e se afastam no scroll */
@@ -408,7 +457,7 @@
 
   /* ap.films: as palavras sobem e a bolinha amarela entra com um pulo */
   intro.from(".hero .brandword__w", { yPercent: 60, opacity: 0, duration: 1.2, stagger: 0.12 }, 0.5 + D)
-       .from(".hero .brandword__dot", { scale: 0, duration: 0.7, ease: "back.out(3)" }, 0.9 + D);
+       .from(".hero .brandword__dot", { scale: 0.3, opacity: 0, duration: 0.9, ease: "expo.out" }, 0.9 + D);
   gsap.from(".footer__big .brandword__w, .footer__big .brandword__dot", {
     yPercent: 60, opacity: 0, duration: 1, ease: "power4.out", stagger: 0.1,
     scrollTrigger: { trigger: ".footer__big", start: "top 95%" }
@@ -433,7 +482,6 @@
 
   /* Cards de destaque: entram escalando + parallax do vídeo */
   gsap.utils.toArray(".feature").forEach((f) => {
-    gsap.from(f, { scale: 0.92, borderRadius: 40, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: f, start: "top 95%" } });
     const v = f.querySelector("video");
     gsap.fromTo(v, { yPercent: -8 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: f, start: "top bottom", end: "bottom top", scrub: true } });
     gsap.from(f.querySelector(".feature__title"), { yPercent: 50, opacity: 0, duration: 1, ease: "power4.out", scrollTrigger: { trigger: f, start: "top 60%" } });
@@ -454,9 +502,11 @@
   });
 
   /* Linhas de serviço desenham */
-  gsap.utils.toArray(".service").forEach((s, i) =>
-    gsap.from(s, { opacity: 0, x: -40, duration: 0.9, delay: i * 0.06, ease: "power3.out", scrollTrigger: { trigger: s, start: "top 92%" } })
-  );
+  const services = gsap.utils.toArray(".service");
+  if (services.length) gsap.from(services, {
+    opacity: 0, x: -32, duration: 0.9, ease: "expo.out", stagger: 0.06, clearProps: "transform",
+    scrollTrigger: { trigger: services[0], start: "top 90%" }
+  });
 
   /* Números do processo contam */
   gsap.utils.toArray("[data-count]").forEach((el) => {
@@ -473,15 +523,26 @@
   const track = document.querySelector(".marquee__track");
   if (track) {
     const loop = gsap.to(track, { xPercent: -50, duration: 30, ease: "none", repeat: -1 });
-    ScrollTrigger.create({
+    let boost = 0;
+    const st = ScrollTrigger.create({
       trigger: track, start: "top bottom", end: "bottom top",
-      onUpdate: (self) => {
-        const v = gsap.utils.clamp(-6, 6, self.getVelocity() / 300);
-        gsap.to(loop, { timeScale: 1 + Math.abs(v), duration: 0.2, overwrite: true });
-        gsap.to(loop, { timeScale: 1, duration: 1, delay: 0.2 });
-      }
+      onUpdate: (self) => { boost = Math.max(boost, Math.min(6, Math.abs(self.getVelocity()) / 300)); }
+    });
+    gsap.ticker.add((t, dt) => {
+      if (!st.isActive && boost < 0.01) return;
+      boost *= Math.exp(-(dt / 1000) * 3);          // volta ao normal em ~1 s
+      loop.timeScale(1 + boost);
     });
   }
+
+  const nav = document.querySelector(".nav");
+  if (nav) ScrollTrigger.create({
+    start: 0, end: "max",
+    onUpdate: (self) => {
+      if (document.querySelector(".pv.is-open")) return;
+      nav.classList.toggle("is-hidden", self.direction === 1 && self.scroll() > 240);
+    }
+  });
 
   /* Showreel do hero escurece e aproxima ao rolar */
   const reel = document.querySelector(".hero__reel");

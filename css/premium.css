@@ -1,0 +1,100 @@
+/* ap.films — camada "premium" (26/11/2026)
+   Direção: o site vira um filme. Grão de película, o quadro do hero com timecode real,
+   rótulos editoriais por capítulo, destaques que empilham como cortes de montagem,
+   manifesto que acende palavra a palavra, prévia do trabalho ao passar nos serviços
+   e o contato que se abre como uma tela. Tudo nas cores e na Satoshi do site. */
+
+/* ---------- Grão de película (decoração: só textura, sem movimento brusco) ---------- */
+.grain {
+  position: fixed; inset: -50%; z-index: 70; pointer-events: none;
+  opacity: .055; background-size: 180px 180px;
+  animation: grain 1s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); } 17% { transform: translate(-6%, 4%); } 33% { transform: translate(5%, -7%); }
+  50% { transform: translate(-3%, 8%); } 67% { transform: translate(7%, 2%); } 83% { transform: translate(-8%, -4%); }
+}
+@media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
+
+/* ---------- Rótulo de capítulo: (01) Trabalhos selecionados ---------- */
+.sec-label {
+  display: grid; grid-template-columns: 80px 1fr auto; align-items: baseline;
+  padding: 14px 0; margin-bottom: clamp(28px, 4vw, 48px);
+  border-top: 1px solid currentColor; border-color: rgba(255, 255, 227, .22);
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+}
+.section-light .sec-label, .section-primary .sec-label { border-color: rgba(16, 16, 14, .25); }
+.sec-label__n { font-variant-numeric: tabular-nums; opacity: .55; }
+.sec-label__end { opacity: .55; }
+.sec-label { transform-origin: left; }
+
+/* ---------- Hero como quadro de cinema ---------- */
+.hero__reel { opacity: .5; }
+.hero__bar { position: absolute; left: 0; right: 0; height: 50%; z-index: 2; background: var(--ink); transform: scaleY(0); pointer-events: none; }
+.hero__bar--top { top: 0; transform-origin: top; }
+.hero__bar--bottom { bottom: 0; transform-origin: bottom; }
+.hero__hud {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: end;
+  padding: 0 var(--gutter) clamp(20px, 3vw, 32px);
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 227, .7);
+}
+.hero__hud > :last-child { justify-self: end; font-variant-numeric: tabular-nums; }
+.hero__tc b { color: var(--yellow); font-weight: 500; margin-right: 10px; }
+.hero__tc b::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); margin-right: 8px; vertical-align: 1px; animation: rec 1.6s ease-in-out infinite; }
+@keyframes rec { 50% { opacity: .25; } }
+.hero__scroll { display: grid; justify-items: center; gap: 10px; }
+.hero__scroll i { display: block; width: 1px; height: 44px; background: rgba(255, 255, 227, .25); position: relative; overflow: hidden; }
+.hero__scroll i::after { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: var(--cream); animation: scrollcue 1.8s var(--ease-in-out) infinite; }
+@keyframes scrollcue { 0% { transform: translateY(-100%); } 100% { transform: translateY(260%); } }
+.hero__sub { margin-top: clamp(36px, 5vw, 80px); }
+@media (prefers-reduced-motion: reduce) { .hero__scroll i::after, .hero__tc b::before { animation: none; } }
+@media (max-width: 700px) {
+  .hero__hud { grid-template-columns: 1fr 1fr; }
+  .hero__scroll { display: none; }
+}
+
+/* ---------- Destaques empilhados como cortes de montagem ---------- */
+.features { display: block; }
+.feature { position: sticky; top: 84px; margin-bottom: clamp(20px, 3vw, 36px); min-height: min(820px, calc(100svh - 108px)); transform-origin: 50% 0; }
+.feature__dim { position: absolute; inset: 0; z-index: 3; background: var(--ink); opacity: 0; pointer-events: none; border-radius: inherit; }
+.feature__index {
+  position: absolute; top: clamp(20px, 3vw, 40px); right: clamp(20px, 3vw, 40px); z-index: 2;
+  font-size: 11px; letter-spacing: .2em; font-variant-numeric: tabular-nums; color: rgba(255, 255, 227, .8);
+}
+.feature__quotes:empty { display: none; }
+@media (max-width: 900px) { .feature { top: 72px; } }
+
+/* ---------- Manifesto que acende palavra a palavra ---------- */
+.scrub-words .sw { opacity: .14; }
+
+/* ---------- Serviços: prévia do trabalho seguindo o mouse ---------- */
+.svc-preview {
+  position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none;
+  width: clamp(220px, 20vw, 300px); aspect-ratio: 4 / 5;
+  will-change: transform;
+}
+.svc-preview__clip {
+  position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: #22201c;
+  clip-path: inset(50% 50% 50% 50% round 14px);
+  transition: clip-path 420ms var(--ease-out);
+}
+.svc-preview.is-on .svc-preview__clip { clip-path: inset(0 0 0 0 round 14px); }
+.svc-preview video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 240ms ease; }
+.svc-preview video.is-active { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .svc-preview { display: none; } }
+
+/* ---------- Clientes: letreiro grande, cheio e vazado alternando ---------- */
+.clients .marquee__track { gap: 0; padding: 20px 0; align-items: center; }
+.logo-mark {
+  font-size: clamp(40px, 6.4vw, 104px); font-weight: 900; text-transform: uppercase; letter-spacing: -.01em;
+  line-height: 1; opacity: 1; display: inline-flex; align-items: center;
+}
+.logo-mark::after { content: ""; width: .2em; height: .2em; border-radius: 50%; background: var(--yellow); margin: 0 .55em; flex: none; }
+.logo-mark.is-outline { color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 227, .75); }
+@media (hover: hover) and (pointer: fine) {
+  .logo-mark:hover { color: var(--yellow); -webkit-text-stroke-color: transparent; }
+}
+
+/* ---------- Contato: a tela se abre ---------- */
+.contact { clip-path: inset(0 0 0 0 round 0); }
