@@ -1,0 +1,57 @@
+/* ap.films v4 (27/11/2026) — a versão no ar + o que o Ayrton escolheu da v3:
+   zoom para dentro do ap.films na abertura, manifesto com cápsulas de filme,
+   serviços com o vídeo acendendo no fundo e clientes sem o contador. */
+
+/* ---------- Abertura: a palavra vira janela para o reel ---------- */
+.hero { isolation: isolate; }
+.hero__inner { z-index: 2; }
+.hero__knock {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--ink); mix-blend-mode: multiply; opacity: 0;
+}
+.hero__knock-word { position: absolute; left: 0; top: 0; will-change: transform; }
+.hero__knock-word span {
+  position: absolute; display: block; white-space: nowrap; color: #fff;
+  font-weight: 900; line-height: .9; letter-spacing: -.02em; text-transform: lowercase;
+}
+
+/* ---------- Manifesto ---------- */
+.x-manifesto { padding: clamp(90px, 12vw, 180px) 0 clamp(80px, 10vw, 140px); }
+.x-manifesto__text { margin: 0; font-weight: 900; text-transform: uppercase; font-size: clamp(40px, 8.6vw, 150px); line-height: .98; letter-spacing: -.01em; }
+.x-l { display: block; overflow: hidden; padding-bottom: .06em; }
+.x-l__in { display: inline-block; }
+.x-cap { display: inline-block; position: relative; width: 1.7em; height: .74em; border-radius: 999px; overflow: hidden; vertical-align: -.02em; background: #22201c; margin: 0 .04em; }
+.x-cap video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.x-manifesto__row { display: grid; grid-template-columns: auto minmax(0, 520px); justify-content: space-between; align-items: end; gap: 40px; margin-top: clamp(60px, 8vw, 120px); padding-top: 28px; border-top: 1.5px solid var(--ink); }
+.x-stat b { display: block; font-weight: 900; font-size: clamp(72px, 10vw, 170px); line-height: .85; letter-spacing: -.03em; }
+.x-stat .caps { display: block; margin-top: 14px; }
+.x-manifesto__sub { margin: 0; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.55; }
+
+/* ---------- Serviços ---------- */
+.x-services { position: relative; overflow: hidden; background: var(--ink); padding: clamp(90px, 12vw, 160px) 0; }
+.x-services__bg { position: absolute; inset: 0; z-index: 0; }
+.x-services__bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 600ms ease, transform 1200ms var(--ease-out); }
+.x-services__bg video.is-on { opacity: .55; transform: scale(1); }
+.x-services__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(16,16,14,.85), rgba(16,16,14,.35)); }
+.x-services__inner { position: relative; z-index: 1; }
+.x-services__list { list-style: none; margin: 0; padding: 0; }
+.x-svc { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(220px, 340px); align-items: center; column-gap: clamp(16px, 3vw, 48px); padding: clamp(14px, 1.6vw, 22px) 0; border-top: 1px solid rgba(255, 255, 227, .2); transition: opacity 320ms ease; }
+.x-svc:last-child { border-bottom: 1px solid rgba(255, 255, 227, .2); }
+.x-svc__n { font-size: 12px; letter-spacing: .18em; color: var(--muted); font-variant-numeric: tabular-nums; transition: color 200ms ease; }
+.x-svc__name { font-weight: 900; text-transform: uppercase; font-size: clamp(30px, 5.4vw, 92px); line-height: .95; letter-spacing: -.01em; transition: transform 420ms var(--ease-out); }
+.x-svc__desc { font-size: 15px; line-height: 1.5; color: rgba(255, 255, 227, .8); opacity: 0; transform: translateX(14px); transition: opacity 300ms ease, transform 420ms var(--ease-out); }
+.x-svc.is-on .x-svc__desc { opacity: 1; transform: none; }
+.x-svc.is-on .x-svc__name { transform: translateX(14px); }
+.x-svc.is-on .x-svc__n { color: var(--yellow); }
+.x-services__list.has-on .x-svc:not(.is-on) { opacity: .28; }
+.x-services + .section { border-top: 1px solid rgba(255, 255, 227, .12); }
+
+@media (max-width: 900px) {
+  .x-svc { grid-template-columns: 36px minmax(0, 1fr); row-gap: 8px; }
+  .x-svc__desc { grid-column: 2; opacity: .8; transform: none; font-size: 14px; }
+  .x-svc.is-on .x-svc__name { transform: none; }
+}
+@media (max-width: 700px) {
+  .x-manifesto__text { font-size: clamp(36px, 11vw, 60px); }
+  .x-manifesto__row { grid-template-columns: 1fr; gap: 28px; }
+}

@@ -546,7 +546,7 @@
 
   /* Showreel do hero escurece e aproxima ao rolar */
   const reel = document.querySelector(".hero__reel");
-  if (reel) gsap.to(reel, { scale: 1.15, opacity: 0.1, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+  /* v4: o reel não escurece mais ao rolar — a abertura agora entra nas letras (js/v4.js) */
 
   window.addEventListener("load", () => ScrollTrigger.refresh());
 })();

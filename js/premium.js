@@ -30,10 +30,10 @@
   const years = P.filter((p) => p.featured).map((p) => +p.year).filter(Boolean);
   const feats = $("#features");
   if (feats) feats.before(label("01", "Trabalhos selecionados", years.length ? (Math.min(...years) === Math.max(...years) ? String(years[0]) : `${Math.min(...years)} — ${Math.max(...years)}`) : ""));
-  const crafted = $(".crafted .container");
-  if (crafted) crafted.prepend(label("02", "Manifesto", "Amazonas · São Paulo"));
-  const svcHead = $(".services__head");
-  if (svcHead) { svcHead.before(label("03", "O que eu faço", `${String($$(".service").length).padStart(2, "0")} serviços`)); const cap = $(".caps", svcHead); if (cap) cap.remove(); }
+  const mani = $(".x-manifesto .container");
+  if (mani) mani.prepend(label("02", "Manifesto", "Amazonas · São Paulo"));
+  const svcInner = $(".x-services__inner");
+  if (svcInner) svcInner.prepend(label("03", "O que eu faço", `${String($$(".x-svc").length).padStart(2, "0")} serviços`));
   const proc = $(".process__title");
   if (proc) { proc.before(label("04", "Como eu trabalho", `${String($$(".process__grid > div").length).padStart(2, "0")} etapas`)); const cap = $(".caps", proc); if (cap) cap.remove(); }
   const cli = $(".clients__head");
@@ -135,8 +135,7 @@
   /* Hero: ao rolar, o quadro "fecha" como no fim de um plano: barras crescem e o título sobe devagar */
   if (hero) {
     const st = { trigger: hero, start: "top top", end: "bottom top", scrub: true };
-    gsap.to(".hero__bar", { scaleY: 1, ease: "power1.in", scrollTrigger: st });
-    gsap.to(".hero__inner", { yPercent: -18, opacity: 0.35, ease: "none", scrollTrigger: { ...st } });
+    void st; // v4: o hero agora entra nas letras (js/v4.js), sem barras nem o título subindo
     gsap.to(".hero__hud", { opacity: 0, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "30% top", scrub: true } });
     gsap.from(".hero__hud", { opacity: 0, y: 10, duration: 0.9, ease: "expo.out", delay: sessionStorage.getItem("ap-intro") && performance.now() < 4000 ? 2.4 : 1.2 });
   }
