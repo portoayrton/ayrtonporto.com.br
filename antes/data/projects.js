@@ -9,7 +9,7 @@
   - focus: (opcional) object-position do vídeo no card e nos stills, ex. "50% 18%" — vídeo vertical com
     pessoa em pé: sobe o corte para a cabeça não ficar fora do card 16:10
 */
-const v = (slug) => `assets/video/${slug}.mp4`;
+const v = (slug) => `../assets/video/${slug}.mp4`;
 const ig = (code) => `https://www.instagram.com/p/${code}/`;
 
 window.AP_CATEGORIES = ["Documentário", "Drone", "Moda", "Cultura", "Interiores", "Publicidade", "Evento"];
